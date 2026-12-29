@@ -1,0 +1,1779 @@
+{
+    "buildInfo": {
+        "rustc": {
+            "version": "1.96.0",
+            "commitHash": "ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96",
+            "commitDate": "2026-05-25",
+            "channel": "Stable",
+            "host": "x86_64-unknown-linux-gnu",
+            "short": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+            "llvmVersion": "22.1"
+        },
+        "contractCrate": {
+            "name": "delegation_latest",
+            "version": "0.5.9"
+        },
+        "framework": {
+            "name": "dharitri-sc",
+            "version": "0.66.3"
+        }
+    },
+    "name": "DelegationFull",
+    "constructor": {
+        "docs": [
+            "This is the contract constructor, called only once when the contract is deployed."
+        ],
+        "inputs": [
+            {
+                "name": "auction_contract_addr",
+                "type": "Address"
+            },
+            {
+                "name": "service_fee_per_10000",
+                "type": "u32"
+            },
+            {
+                "name": "owner_min_stake_share_per_10000",
+                "type": "u32"
+            },
+            {
+                "name": "n_blocks_before_unbond",
+                "type": "u64"
+            },
+            {
+                "name": "minimum_stake",
+                "type": "BigUint"
+            },
+            {
+                "name": "total_delegation_cap",
+                "type": "BigUint"
+            }
+        ],
+        "outputs": []
+    },
+    "endpoints": [
+        {
+            "name": "version",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "utf-8 string"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "The number of nodes that will run with the contract stake, as configured by the owner."
+            ],
+            "name": "getNumNodes",
+            "rustMethodName": "num_nodes",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Each node gets a node id. This is in order to be able to iterate over their data.",
+                "This is a mapping from node BLS key to node id.",
+                "The key is the bytes \"node_id\" concatenated with the BLS key. The value is the node id.",
+                "Ids start from 1 because 0 means unset of None."
+            ],
+            "name": "getNodeId",
+            "rustMethodName": "get_node_id",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "bls_key",
+                    "type": "BLSKey"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "name": "getNodeSignature",
+            "rustMethodName": "get_node_signature_endpoint",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "bls_key",
+                    "type": "BLSKey"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "optional<BLSSignature>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "getNodeState",
+            "rustMethodName": "get_node_state_endpoint",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "bls_key",
+                    "type": "BLSKey"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "NodeState"
+                }
+            ]
+        },
+        {
+            "name": "getAllNodeStates",
+            "rustMethodName": "get_all_node_states",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "variadic<multi<BLSKey,u8>>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "getNodeBlockNonceOfUnstake",
+            "rustMethodName": "get_node_bl_nonce_of_unstake_endpoint",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "bls_key",
+                    "type": "BLSKey"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "optional<u64>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "addNodes",
+            "rustMethodName": "add_nodes",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "bls_keys_signatures",
+                    "type": "variadic<multi<BLSKey,BLSSignature>>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "removeNodes",
+            "rustMethodName": "remove_nodes",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "bls_keys",
+                    "type": "variadic<BLSKey>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Each delegator gets a user id. This is in order to be able to iterate over their data.",
+                "This is a mapping from delegator address to delegator id.",
+                "The key is the bytes \"user_id\" concatenated with their public key.",
+                "The value is the user id."
+            ],
+            "name": "getUserId",
+            "rustMethodName": "get_user_id",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "name": "getUserAddress",
+            "rustMethodName": "get_user_address",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_id",
+                    "type": "u32"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "Address"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Retrieves the number of delegators, including the owner,",
+                "even if they no longer have anything in the contract."
+            ],
+            "name": "getNumUsers",
+            "rustMethodName": "get_num_users",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "name": "updateUserAddress",
+            "rustMethodName": "update_user_address",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "addresses",
+                    "type": "variadic<Address>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "u32"
+                },
+                {
+                    "type": "u32"
+                },
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "name": "userIdsWithoutAddress",
+            "rustMethodName": "user_ids_without_address",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "variadic<u32>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "fundById",
+            "rustMethodName": "fund_by_id",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "id",
+                    "type": "u32"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "FundItem"
+                }
+            ]
+        },
+        {
+            "name": "totalStake",
+            "rustMethodName": "get_total_stake",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Yields how much a user has staked in the contract."
+            ],
+            "name": "getUserStake",
+            "rustMethodName": "get_user_total_stake_endpoint",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getUserWithdrawOnlyStake",
+            "rustMethodName": "get_user_withdraw_only_stake",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getUserWaitingStake",
+            "rustMethodName": "get_user_waiting_stake",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getUserActiveStake",
+            "rustMethodName": "get_user_active_stake",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getUserUnstakedStake",
+            "rustMethodName": "get_user_unstaked_stake",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getUserDeferredPaymentStake",
+            "rustMethodName": "get_user_deferred_payment_stake",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalWithdrawOnlyStake",
+            "rustMethodName": "get_total_withdraw_only_stake",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalWaitingStake",
+            "rustMethodName": "get_total_waiting_stake",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalActiveStake",
+            "rustMethodName": "get_total_active_stake",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalUnstakedStake",
+            "rustMethodName": "get_total_unstaked_stake",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalDeferredPaymentStake",
+            "rustMethodName": "get_total_deferred_payment_stake",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getUserStakeByType",
+            "rustMethodName": "get_user_stake_by_type_endpoint",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalStakeByType",
+            "rustMethodName": "get_total_stake_by_type_endpoint",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                },
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getAllUserStakeByType",
+            "rustMethodName": "get_all_user_stake_by_type",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "variadic<multi<Address,multi<BigUint,BigUint,BigUint,BigUint,BigUint>>>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "getUserDeferredPaymentList",
+            "rustMethodName": "get_user_deferred_payment_list",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "variadic<multi<BigUint,u64>>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "getFullWaitingList",
+            "rustMethodName": "get_full_waiting_list",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "variadic<multi<Address,BigUint,u64>>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "name": "getFullActiveList",
+            "rustMethodName": "get_full_active_list",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "variadic<multi<Address,BigUint>>",
+                    "multi_result": true
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Owner activates specific nodes."
+            ],
+            "name": "stakeNodes",
+            "rustMethodName": "stake_nodes",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "amount_to_stake",
+                    "type": "BigUint"
+                },
+                {
+                    "name": "bls_keys",
+                    "type": "variadic<BLSKey>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Unstakes from the auction smart contract.",
+                "The nodes will stop receiving rewards, but stake cannot be yet reclaimed.",
+                "This operation is performed by the owner.",
+                "Does not unstake tokens."
+            ],
+            "name": "unStakeNodes",
+            "rustMethodName": "unstake_nodes_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "bls_keys",
+                    "type": "variadic<BLSKey>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Unstakes from the auction smart contract.",
+                "The nodes will stop receiving rewards, but stake cannot be yet reclaimed.",
+                "This operation is performed by the owner.",
+                "Also unstakes tokens."
+            ],
+            "name": "unStakeNodesAndTokens",
+            "rustMethodName": "unstake_nodes_and_tokens_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "bls_keys",
+                    "type": "variadic<BLSKey>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Owner can retry a callback in case of callback failure.",
+                "Warning: misuse can lead to state inconsistency."
+            ],
+            "name": "forceNodeUnBondPeriod",
+            "rustMethodName": "force_node_unbond_period",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "bls_keys",
+                    "type": "variadic<BLSKey>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Calls unbond for all provided nodes. Will fail if node cannot be unbonded."
+            ],
+            "name": "unBondNodes",
+            "rustMethodName": "unbond_specific_nodes_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "bls_keys",
+                    "type": "variadic<BLSKey>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Calls unbond for all nodes that are in the unbond period and are due.",
+                "Nothing happens if no nodes can be unbonded."
+            ],
+            "name": "unBondAllPossibleNodes",
+            "rustMethodName": "unbond_all_possible_nodes",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Claims from auction SC funds that were sent but are not required to run the nodes."
+            ],
+            "name": "claimUnusedFunds",
+            "rustMethodName": "claim_unused_funds",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "name": "unJailNodes",
+            "rustMethodName": "unjail_nodes",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "payableInTokens": [
+                "REWA"
+            ],
+            "inputs": [
+                {
+                    "name": "bls_keys",
+                    "type": "variadic<BLSKey>",
+                    "multi_arg": true
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "unStakeTokens",
+            "rustMethodName": "unstake_tokens",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "unBondTokens",
+            "rustMethodName": "unbond_tokens",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Yields the address of the contract with which staking will be performed.",
+                "This address is standard in the protocol, but it is saved in storage to avoid hardcoding it."
+            ],
+            "name": "getAuctionContractAddress",
+            "rustMethodName": "get_auction_contract_address",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "Address"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "The proportion of rewards that goes to the owner as compensation for running the nodes.",
+                "10000 = 100%."
+            ],
+            "name": "getServiceFee",
+            "rustMethodName": "get_service_fee",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalDelegationCap",
+            "rustMethodName": "get_total_delegation_cap",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "isBootstrapMode",
+            "rustMethodName": "is_bootstrap_mode",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "The minimum proportion of stake that has to be provided by the owner.",
+                "10000 = 100%."
+            ],
+            "name": "getOwnerMinStakeShare",
+            "rustMethodName": "get_owner_min_stake_share",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Minimum number of n_blocks between unstake and fund getting into inactive state."
+            ],
+            "name": "getNumBlocksBeforeUnBond",
+            "rustMethodName": "get_n_blocks_before_unbond",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u64"
+                }
+            ]
+        },
+        {
+            "name": "setNumBlocksBeforeUnBond",
+            "rustMethodName": "set_n_blocks_before_unbond_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "n_blocks_before_unbond",
+                    "type": "u64"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Delegators are not allowed make transactions with less then this amount of stake (of any type).",
+                "Zero means disabled."
+            ],
+            "name": "getMinimumStake",
+            "rustMethodName": "get_minimum_stake",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "setMinimumStake",
+            "rustMethodName": "set_minimum_stake_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "minimum_stake",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "getGlobalOperationCheckpoint",
+            "rustMethodName": "global_op_checkpoint",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "GlobalOpCheckpoint"
+                }
+            ]
+        },
+        {
+            "name": "isGlobalOperationInProgress",
+            "rustMethodName": "is_global_op_in_progress",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Yields all the rewards received by the contract since its creation.",
+                "This value is monotonously increasing - it can never decrease.",
+                "Handing out rewards will not decrease this value.",
+                "This is to keep track of how many funds entered the contract. It ignores any funds leaving the contract.",
+                "Individual rewards are computed based on this value.",
+                "For each user we keep a record on what was the value of the historical rewards when they last claimed.",
+                "Subtracting that from the current historical rewards yields how much accumulated in the contract since they last claimed."
+            ],
+            "name": "getTotalCumulatedRewards",
+            "rustMethodName": "get_total_cumulated_rewards",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Yields how much a user is able to claim in rewards at the present time.",
+                "Does not update storage."
+            ],
+            "name": "getClaimableRewards",
+            "rustMethodName": "get_claimable_rewards",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Utility readonly function to check how many unclaimed rewards currently reside in the contract."
+            ],
+            "name": "getTotalUnclaimedRewards",
+            "rustMethodName": "get_total_unclaimed_rewards",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getTotalUnProtected",
+            "rustMethodName": "total_unprotected",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Invariant: should never return error."
+            ],
+            "name": "validateOwnerStakeShare",
+            "rustMethodName": "validate_owner_stake_share",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Invariant: should never return error."
+            ],
+            "name": "validateDelegationCapInvariant",
+            "rustMethodName": "validate_delegation_cap_invariant",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Continues executing any interrupted operation.",
+                "Returns true if still out of gas, false if computation completed."
+            ],
+            "name": "continueGlobalOperation",
+            "rustMethodName": "continue_global_operation_endpoint",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "OperationCompletionStatus"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Total delegation cap can be modified by owner only.",
+                "It will recalculate and set the checkpoint for all the delegators"
+            ],
+            "name": "modifyTotalDelegationCap",
+            "rustMethodName": "modify_total_delegation_cap",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "new_total_cap",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "OperationCompletionStatus"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "The stake per node can be changed by the owner.",
+                "It does not get set in the constructor, so the owner has to manually set it after the contract is deployed."
+            ],
+            "name": "setServiceFee",
+            "rustMethodName": "set_service_fee_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "service_fee_per_10000",
+                    "type": "u32"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "OperationCompletionStatus"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Retrieve those rewards to which the caller is entitled.",
+                "Will send:",
+                "- new rewards",
+                "- rewards that were previously computed but not sent"
+            ],
+            "name": "claimRewards",
+            "rustMethodName": "claim_rewards",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Delegate stake to the smart contract.",
+                "Stake is initially inactive, so does it not produce rewards."
+            ],
+            "name": "stake",
+            "rustMethodName": "stake_endpoint",
+            "mutability": "mutable",
+            "payableInTokens": [
+                "REWA"
+            ],
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "unStake - the user will announce that he wants to get out of the contract",
+                "selected funds will change from active to inactive, but claimable only after unBond period ends"
+            ],
+            "name": "unStake",
+            "rustMethodName": "unstake_endpoint",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "getUnStakeable",
+            "rustMethodName": "get_unstakeable",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "unBond",
+            "rustMethodName": "unbond_user",
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "name": "getUnBondable",
+            "rustMethodName": "get_unbondable",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "user_address",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Raw id of the last checkpoint reached by any of the dust cleanup endpoints."
+            ],
+            "name": "dustCleanupCheckpoint",
+            "rustMethodName": "dust_cleanup_checkpoint",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Counts fund buckets in the waiting list that are below a certain threshold.",
+                "Unlike most views, yields the number of entries, rather than the sum of REWA."
+            ],
+            "name": "countDustItemsWaitingList",
+            "rustMethodName": "count_dust_items_waiting_list",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "dust_limit",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Counts fund buckets in the active staking list that are below a certain threshold.",
+                "Unlike most views, yields the number of entries, rather than the sum of REWA."
+            ],
+            "name": "countDustItemsActive",
+            "rustMethodName": "count_dust_items_active",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "dust_limit",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "u32"
+                }
+            ]
+        },
+        {
+            "docs": [
+                "Unstakes all fund buckets in the waiting list that are below a certain threshold.",
+                "Will stop if running low on gas.",
+                "Does not block the rest of the contract. If any operation interferes with an interrupted",
+                "dust cleanup, the operation can be begun again.",
+                "It will auto-reset if the list ends or the current item is no longer valid."
+            ],
+            "name": "dustCleanupWaitingList",
+            "rustMethodName": "dust_cleanup_waiting_list",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "dust_limit",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Unstakes and unbonds all active fund buckets that are below a certain threshold.",
+                "Unlike the regular unstake/unbond process, it will send the funds directly in `WithdrawOnly` state.",
+                "Will stop if running low on gas.",
+                "Does not block the rest of the contract. If any operation interferes with an interrupted",
+                "dust cleanup, the operation can be begun again.",
+                "It will auto-reset if the list ends or the current item is no longer valid."
+            ],
+            "name": "dustCleanupActive",
+            "rustMethodName": "dust_cleanup_active",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "dust_limit",
+                    "type": "BigUint"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "dnsRegister",
+            "rustMethodName": "dns_register",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "payableInTokens": [
+                "REWA"
+            ],
+            "inputs": [
+                {
+                    "name": "dns_address",
+                    "type": "Address"
+                },
+                {
+                    "name": "name",
+                    "type": "bytes"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "setFeatureFlag",
+            "rustMethodName": "set_feature_flag_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "feature_name",
+                    "type": "bytes"
+                },
+                {
+                    "name": "value",
+                    "type": "bool"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "name": "pause",
+            "rustMethodName": "pause_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "name": "unpause",
+            "rustMethodName": "unpause_endpoint",
+            "onlyOwner": true,
+            "mutability": "mutable",
+            "inputs": [],
+            "outputs": []
+        },
+        {
+            "name": "isPaused",
+            "rustMethodName": "paused_status",
+            "mutability": "readonly",
+            "inputs": [],
+            "outputs": [
+                {
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "name": "delegateVote",
+            "rustMethodName": "delegate_vote",
+            "mutability": "mutable",
+            "inputs": [
+                {
+                    "name": "proposal_to_vote",
+                    "type": "u64"
+                },
+                {
+                    "name": "vote",
+                    "type": "bytes"
+                }
+            ],
+            "outputs": []
+        },
+        {
+            "docs": [
+                "Voting power of a single user, based on their active stake."
+            ],
+            "name": "getVotingPower",
+            "rustMethodName": "get_voting_power",
+            "mutability": "readonly",
+            "inputs": [
+                {
+                    "name": "voter",
+                    "type": "Address"
+                }
+            ],
+            "outputs": [
+                {
+                    "type": "BigUint"
+                }
+            ]
+        }
+    ],
+    "events": [
+        {
+            "identifier": "userStake",
+            "inputs": [
+                {
+                    "name": "delegator",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "identifier": "userUnstake",
+            "inputs": [
+                {
+                    "name": "delegator",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "identifier": "nodeStakeOk",
+            "inputs": []
+        },
+        {
+            "identifier": "nodeStakeFail",
+            "inputs": [
+                {
+                    "name": "reason",
+                    "type": "bytes"
+                }
+            ]
+        },
+        {
+            "identifier": "nodeUnstakeOk",
+            "inputs": []
+        },
+        {
+            "identifier": "nodeUnstakeFail",
+            "inputs": [
+                {
+                    "name": "reason",
+                    "type": "bytes"
+                }
+            ]
+        },
+        {
+            "identifier": "nodeUnbondOk",
+            "inputs": []
+        },
+        {
+            "identifier": "nodeUnbondFail",
+            "inputs": [
+                {
+                    "name": "reason",
+                    "type": "bytes"
+                }
+            ]
+        },
+        {
+            "identifier": "tokensUnstake",
+            "inputs": [
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "identifier": "tokensUnbond",
+            "inputs": [
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "identifier": "userClaimRewards",
+            "inputs": [
+                {
+                    "name": "user",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "amount",
+                    "type": "BigUint"
+                }
+            ]
+        },
+        {
+            "identifier": "pauseContract",
+            "inputs": []
+        },
+        {
+            "identifier": "unpauseContract",
+            "inputs": []
+        },
+        {
+            "identifier": "delegateVoteSuccess",
+            "inputs": [
+                {
+                    "name": "voter",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "proposal_to_vote",
+                    "type": "u64",
+                    "indexed": true
+                },
+                {
+                    "name": "vote",
+                    "type": "bytes",
+                    "indexed": true
+                }
+            ]
+        },
+        {
+            "identifier": "delegateVoteError",
+            "inputs": [
+                {
+                    "name": "voter",
+                    "type": "Address",
+                    "indexed": true
+                },
+                {
+                    "name": "proposal_to_vote",
+                    "type": "u64",
+                    "indexed": true
+                },
+                {
+                    "name": "vote",
+                    "type": "bytes",
+                    "indexed": true
+                },
+                {
+                    "name": "error_msg",
+                    "type": "bytes"
+                }
+            ]
+        }
+    ],
+    "dcdtAttributes": [],
+    "hasCallback": true,
+    "types": {
+        "BLSKey": {
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "bytes",
+                    "type": "array96<u8>"
+                }
+            ]
+        },
+        "BLSSignature": {
+            "type": "struct",
+            "fields": [
+                {
+                    "name": "bytes",
+                    "type": "array48<u8>"
+                }
+            ]
+        },
+        "ComputeAllRewardsData": {
+            "type": "struct",
+            "docs": [
+                "Models the interrupted state of compute_all_rewards."
+            ],
+            "fields": [
+                {
+                    "name": "last_id",
+                    "type": "u32"
+                },
+                {
+                    "name": "sum_unclaimed",
+                    "type": "BigUint"
+                },
+                {
+                    "name": "rewards_checkpoint",
+                    "type": "BigUint"
+                }
+            ]
+        },
+        "FundDescription": {
+            "type": "enum",
+            "variants": [
+                {
+                    "docs": [
+                        "Funds that can only be extracted from contract. Will never be used as stake."
+                    ],
+                    "name": "WithdrawOnly",
+                    "discriminant": 0
+                },
+                {
+                    "docs": [
+                        "Inactive stake, waiting in the queue to be activated."
+                    ],
+                    "name": "Waiting",
+                    "discriminant": 1,
+                    "fields": [
+                        {
+                            "name": "created",
+                            "type": "u64"
+                        }
+                    ]
+                },
+                {
+                    "name": "_PendingAct",
+                    "discriminant": 2
+                },
+                {
+                    "name": "_ActiveFailed",
+                    "discriminant": 3
+                },
+                {
+                    "docs": [
+                        "Stake is locked in the protocol and rewards are coming in.",
+                        "Users cannot withdraw stake, but they can exchange their share of the total stake amongst each other."
+                    ],
+                    "name": "Active",
+                    "discriminant": 4
+                },
+                {
+                    "docs": [
+                        "Same as Active, but no rewards are coming in."
+                    ],
+                    "name": "UnStaked",
+                    "discriminant": 5,
+                    "fields": [
+                        {
+                            "name": "created",
+                            "type": "u64"
+                        }
+                    ]
+                },
+                {
+                    "name": "DeferredPayment",
+                    "discriminant": 6,
+                    "fields": [
+                        {
+                            "name": "created",
+                            "type": "u64"
+                        }
+                    ]
+                }
+            ]
+        },
+        "FundItem": {
+            "type": "struct",
+            "docs": [
+                "A unit of balance, usually stake.",
+                "Contains a description of the source/intent of the funds, together with a balance."
+            ],
+            "fields": [
+                {
+                    "name": "fund_desc",
+                    "type": "FundDescription"
+                },
+                {
+                    "name": "user_id",
+                    "type": "u32"
+                },
+                {
+                    "name": "balance",
+                    "type": "BigUint"
+                },
+                {
+                    "name": "type_list_next",
+                    "type": "u32"
+                },
+                {
+                    "name": "type_list_prev",
+                    "type": "u32"
+                },
+                {
+                    "name": "user_list_next",
+                    "type": "u32"
+                },
+                {
+                    "name": "user_list_prev",
+                    "type": "u32"
+                }
+            ]
+        },
+        "GlobalOpCheckpoint": {
+            "type": "enum",
+            "docs": [
+                "Models any computation that can pause itself when it runs out of gas and continue in another block."
+            ],
+            "variants": [
+                {
+                    "name": "None",
+                    "discriminant": 0
+                },
+                {
+                    "name": "ModifyTotalDelegationCap",
+                    "discriminant": 1,
+                    "fields": [
+                        {
+                            "name": "0",
+                            "type": "ModifyTotalDelegationCapData"
+                        }
+                    ]
+                },
+                {
+                    "name": "ChangeServiceFee",
+                    "discriminant": 2,
+                    "fields": [
+                        {
+                            "name": "new_service_fee",
+                            "type": "BigUint"
+                        },
+                        {
+                            "name": "compute_rewards_data",
+                            "type": "ComputeAllRewardsData"
+                        }
+                    ]
+                }
+            ]
+        },
+        "ModifyDelegationCapStep": {
+            "type": "enum",
+            "docs": [
+                "Models the steps that need to be executed when modifying the total delegation cap."
+            ],
+            "variants": [
+                {
+                    "name": "ComputeAllRewards",
+                    "discriminant": 0,
+                    "fields": [
+                        {
+                            "name": "0",
+                            "type": "ComputeAllRewardsData"
+                        }
+                    ]
+                },
+                {
+                    "name": "SwapWaitingToActive",
+                    "discriminant": 1
+                },
+                {
+                    "name": "SwapUnstakedToDeferredPayment",
+                    "discriminant": 2
+                },
+                {
+                    "name": "SwapActiveToDeferredPayment",
+                    "discriminant": 3
+                }
+            ]
+        },
+        "ModifyTotalDelegationCapData": {
+            "type": "struct",
+            "docs": [
+                "Contains data needed to be persisted while performing a change in the total delegation cap."
+            ],
+            "fields": [
+                {
+                    "name": "new_delegation_cap",
+                    "type": "BigUint"
+                },
+                {
+                    "name": "remaining_swap_waiting_to_active",
+                    "type": "BigUint"
+                },
+                {
+                    "name": "remaining_swap_active_to_def_p",
+                    "type": "BigUint"
+                },
+                {
+                    "name": "remaining_swap_unstaked_to_def_p",
+                    "type": "BigUint"
+                },
+                {
+                    "name": "step",
+                    "type": "ModifyDelegationCapStep"
+                }
+            ]
+        },
+        "NodeState": {
+            "type": "enum",
+            "docs": [
+                "Status of a node."
+            ],
+            "variants": [
+                {
+                    "docs": [
+                        "Node is registered in delegation, but not in the auction SC."
+                    ],
+                    "name": "Inactive",
+                    "discriminant": 0
+                },
+                {
+                    "docs": [
+                        "Stake call to auction sent, but callback not yet received."
+                    ],
+                    "name": "PendingActivation",
+                    "discriminant": 1
+                },
+                {
+                    "docs": [
+                        "Node stake was sent to the auction SC, but the transaction failed for the node.",
+                        "No longer used."
+                    ],
+                    "name": "ActivationFailed",
+                    "discriminant": 2
+                },
+                {
+                    "docs": [
+                        "Node is registered in the auction SC, active and producing rewards."
+                    ],
+                    "name": "Active",
+                    "discriminant": 3
+                },
+                {
+                    "docs": [
+                        "UnStake call to auction sent, but callback not yet received."
+                    ],
+                    "name": "PendingDeactivation",
+                    "discriminant": 4
+                },
+                {
+                    "docs": [
+                        "Same as Active, but no rewards are coming in.",
+                        "This is necessary for a period of time before the stake can be retrieved and unlocked."
+                    ],
+                    "name": "UnBondPeriod",
+                    "discriminant": 5,
+                    "fields": [
+                        {
+                            "name": "started",
+                            "type": "u64"
+                        }
+                    ]
+                },
+                {
+                    "docs": [
+                        "UnBond call to auction sent, but callback not yet received.",
+                        "`unbond_started` field is needed in case unbonding fails and the UnBondPeriod state needs to be restored."
+                    ],
+                    "name": "PendingUnBond",
+                    "discriminant": 6,
+                    "fields": [
+                        {
+                            "name": "unbond_started",
+                            "type": "u64"
+                        }
+                    ]
+                },
+                {
+                    "docs": [
+                        "Node completely removed from the delegation contract."
+                    ],
+                    "name": "Removed",
+                    "discriminant": 7
+                }
+            ]
+        },
+        "OperationCompletionStatus": {
+            "type": "explicit-enum",
+            "variants": [
+                {
+                    "docs": [
+                        "indicates that operation was completed"
+                    ],
+                    "name": "completed"
+                },
+                {
+                    "docs": [
+                        "indicates that operation was interrupted prematurely, due to low gas"
+                    ],
+                    "name": "interrupted"
+                }
+            ]
+        }
+    }
+}

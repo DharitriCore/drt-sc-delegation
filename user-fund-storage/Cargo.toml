@@ -1,0 +1,11 @@
+[package]
+name = "user-fund-storage"
+version = "0.5.8"
+authors = ["Dharitri <contact@dharitri.org>"]
+edition = "2021"
+
+[dependencies.dharitri-sc]
+version = "=0.66.3"
+
+[dev-dependencies.dharitri-sc-scenario]
+version = "=0.66.3"

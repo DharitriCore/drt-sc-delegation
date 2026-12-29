@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+  "node-storage",
+  "user-fund-storage",
+  
+  "auction-mock",
+  "auction-mock/meta",
+  "latest",
+  "latest/meta",
+
+  "interactor",
+]
+
+[patch.crates-io]
+dharitri-sc = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-derive = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-meta-lib = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-scenario = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-snippets = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sdk = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sdk-http = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-chain-scenario-format = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-codec = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-codec-derive = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-chain-core = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-chain-vm = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-modules = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
+dharitri-sc-wasm-adapter = { git = "https://github.com/DharitriCore/drt-rs-sdk", rev = "276148f25b8bca87bf9989b95b286671812e2c19" }
